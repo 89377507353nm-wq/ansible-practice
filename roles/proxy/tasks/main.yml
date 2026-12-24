@@ -1,0 +1,21 @@
+---
+- name: Установка Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Применение конфигурации Nginx из шаблона с проверкой перед записью
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    mode: "0644"
+    validate: "nginx -t -c %s"
+  notify: Reload nginx
+
+- name: Запуск и автозагрузка службы Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

@@ -1,0 +1,31 @@
+---
+- name: Настройка веб-сервера (Docker + сайт)
+  hosts: web
+  become: true
+  roles:
+    - web
+
+- name: Настройка прокси-сервера (Nginx)
+  hosts: proxy
+  become: true
+  roles:
+    - proxy
+
+- name: HTTP-проверка сайта через прокси
+  hosts: proxy
+  gather_facts: false
+  tasks:
+    - name: Отправка HTTP-запроса на прокси
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}:{{ proxy_port }}"
+        return_content: true
+        status_code: 200
+      register: http_check
+
+    - name: Сверка кода ответа и версии сайта
+      ansible.builtin.assert:
+        that:
+          - http_check.status == 200
+          - site_version in http_check.content
+        fail_msg: "Ошибка проверки! Код: {{ http_check.status }}"
+        success_msg: "OK! Код ответа: {{ http_check.status }}, версия сайта: {{ site_version }}"

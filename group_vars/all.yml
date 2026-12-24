@@ -1,0 +1,5 @@
+---
+site_version: "1.0.0"
+web_host: "192.168.56.102"
+web_port: 8080
+proxy_port: 80

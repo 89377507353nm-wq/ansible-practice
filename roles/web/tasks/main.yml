@@ -1,0 +1,38 @@
+---
+- name: Установка Docker и Python-библиотеки для Ansible
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - python3-docker
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Запуск и автозагрузка службы Docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Создание каталога для файлов сайта
+  ansible.builtin.file:
+    path: /opt/site
+    state: directory
+    mode: "0755"
+
+- name: Генерация страницы сайта из шаблона
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /opt/site/index.html
+    mode: "0644"
+
+- name: Запуск контейнера с учебным сайтом
+  community.docker.docker_container:
+    name: study_site
+    image: nginx:alpine
+    state: started
+    restart_policy: always
+    published_ports:
+      - "{{ web_port }}:80"
+    volumes:
+      - /opt/site:/usr/share/nginx/html:ro
